@@ -1,44 +1,41 @@
 [project]
 name = "ty-pre-commit"
 version = "0.0.0"
+license-files = ["LICENSE-*"]
 dependencies = [
     "uv==0.13.10",
 ]
 
+[build-system]
+requires = ["uv_build>=0.8.0,<0.14"]
+build-backend = "uv_build"
+
 [tool.uv]
+no-build-package = ["uv-build"]
 require-build-hashes = true
 preview-features = ["build-dependency-hashes"]
 build-constraint-dependencies = [
-    { requirement = "packaging==26.3 ; python_full_version >= '3.9'", hashes = [
-        "sha256:94edc256424af38762eb31306eed28beb9f0efc50a8837492c9d6fd6004aed79",
-        "sha256:d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
-    ] },
-    { requirement = "setuptools==68.0.0 ; python_full_version < '3.8'", hashes = [
-        "sha256:11e52c67415a381d10d6b462ced9cfb97066179f0e871399e006c4ab101fc85f",
-        "sha256:baf1fdb41c6da4cd2eae722e135500da913332ab3f2f5c7d33af9b492acb5235",
-    ] },
-    { requirement = "setuptools==75.3.4 ; python_full_version == '3.8.*'", hashes = [
-        "sha256:2dd50a7f42dddfa1d02a36f275dbe716f38ed250224f609d35fb60a09593d93e",
-        "sha256:b4ea3f76e1633c4d2d422a5d68ab35fd35402ad71e6acaa5d7e5956eb47e8887",
-    ] },
-    { requirement = "setuptools==82.0.1 ; python_full_version == '3.9.*'", hashes = [
-        "sha256:7d872682c5d01cfde07da7bccc7b65469d3dca203318515ada1de5eda35efbf9",
-        "sha256:a59e362652f08dcd477c78bb6e7bd9d80a7995bc73ce773050228a348ce2e5bb",
-    ] },
-    { requirement = "setuptools==84.0.0 ; python_full_version >= '3.10'", hashes = [
-        "sha256:51a52592b3b99e102b609654876bd65f19f999935166d1352678931132b0c670",
-        "sha256:f4695c21257f0d9b537ec2692c941d02ee143b7cc1276941349a546573b2ef73",
-    ] },
-    { requirement = "wheel==0.42.0 ; python_full_version < '3.8'", hashes = [
-        "sha256:177f9c9b0d45c47873b619f5b650346d632cdc35fb5e4d25058e09c9e581433d",
-        "sha256:c45be39f7882c9d34243236f2d63cbd58039e360f85d0913425fbd7ceea617a8",
-    ] },
-    { requirement = "wheel==0.45.1 ; python_full_version == '3.8.*'", hashes = [
-        "sha256:661e1abd9198507b1409a20c02106d9670b2576e916d58f520316666abca6729",
-        "sha256:708e7481cc80179af0e556bbf0cc00b8444c7321e2700b8d8580231d13017248",
-    ] },
-    { requirement = "wheel==0.48.0 ; python_full_version >= '3.9'", hashes = [
-        "sha256:3217dcc807155e45db462d7ef2431f5ddda0d7273b700d05a67b271ceb1287ab",
-        "sha256:94800765601e9171bf5d58d066e640662842bcedcbab982b2c90787a2c987322",
+    { requirement = "uv_build==0.13.10", hashes = [
+        "sha256:0c2d18f16acdcf218368e2f72c3b5200dfe8b494df860011bce042eaffa51898",
+        "sha256:0c5266531d9a25710e9d4155ca8d6f76072eb52544ef0c5a7cdba3dff439ccd4",
+        "sha256:161302dc3028a6df1a8aeaa9cb2ba48dcb32af92aff89eff41772e1c8cfb4eb0",
+        "sha256:1c21c87d5ad457360c6d848e8f6970562c7526b376390ef496291ae592261034",
+        "sha256:29edbb0e4cee6ad18c0c72a632875a81c84021f24767b14cca75597c39f096e3",
+        "sha256:4b932091c7b2e04fdea646ca634c2dd620b8d82688868827199a02e69cbc66fc",
+        "sha256:628a87ba63dec11169b37aeee2d456d465449c98dff5637e83e52b7623340585",
+        "sha256:70853b95ef79f54cba0b67303360fecc0b3339b0a40e0b688cfc325efe402b75",
+        "sha256:76a29953d4e462371175d738f578dc2fcdac480c3da3c0bf24f7db737bc63648",
+        "sha256:77803a6d8b018b72fee40637edb12abefbbcd11a3b5906240a1f64a85937d36c",
+        "sha256:7dcf5d2ef42aa55e4796354eb9a13f75f96add2e416376cc407bef1aad12b6d8",
+        "sha256:97f22178bca0d125e4c607f002bbd0cf5ef167392f3a2c88fb66697576735789",
+        "sha256:9b0bc68bdcc8b0faa931b494ef80e4beba7cf7257962ae690ead8a0ba43d9494",
+        "sha256:bb2158ea284b090c4ebae3566171e6a092e425c65e9a55a793b0efc452c883dc",
+        "sha256:ca9407f892667d8c6cb64dc04dcd2aacd5aece60ffea06a874dbd3c33210c622",
+        "sha256:cb1d63c6b2320ff01f25132f2d8f853c477a16253fee376518ef930873d94986",
+        "sha256:e0eac87463cb5de0f637fc4bcf839dd1d8b88825640f4a6132d82cb21ed93b82",
+        "sha256:fefa258ea56f462226161a03a3e83dd818c76b497d9e65a65978a128865f25c5",
     ] },
 ]
+
+[tool.uv.build-backend]
+module-name = []
