@@ -12,30 +12,7 @@ build-backend = "uv_build"
 
 [tool.uv]
 no-build-package = ["uv-build"]
-require-build-hashes = true
-preview-features = ["build-dependency-hashes"]
-build-constraint-dependencies = [
-    { requirement = "uv_build==0.13.10", hashes = [
-        "sha256:0c2d18f16acdcf218368e2f72c3b5200dfe8b494df860011bce042eaffa51898",
-        "sha256:0c5266531d9a25710e9d4155ca8d6f76072eb52544ef0c5a7cdba3dff439ccd4",
-        "sha256:161302dc3028a6df1a8aeaa9cb2ba48dcb32af92aff89eff41772e1c8cfb4eb0",
-        "sha256:1c21c87d5ad457360c6d848e8f6970562c7526b376390ef496291ae592261034",
-        "sha256:29edbb0e4cee6ad18c0c72a632875a81c84021f24767b14cca75597c39f096e3",
-        "sha256:4b932091c7b2e04fdea646ca634c2dd620b8d82688868827199a02e69cbc66fc",
-        "sha256:628a87ba63dec11169b37aeee2d456d465449c98dff5637e83e52b7623340585",
-        "sha256:70853b95ef79f54cba0b67303360fecc0b3339b0a40e0b688cfc325efe402b75",
-        "sha256:76a29953d4e462371175d738f578dc2fcdac480c3da3c0bf24f7db737bc63648",
-        "sha256:77803a6d8b018b72fee40637edb12abefbbcd11a3b5906240a1f64a85937d36c",
-        "sha256:7dcf5d2ef42aa55e4796354eb9a13f75f96add2e416376cc407bef1aad12b6d8",
-        "sha256:97f22178bca0d125e4c607f002bbd0cf5ef167392f3a2c88fb66697576735789",
-        "sha256:9b0bc68bdcc8b0faa931b494ef80e4beba7cf7257962ae690ead8a0ba43d9494",
-        "sha256:bb2158ea284b090c4ebae3566171e6a092e425c65e9a55a793b0efc452c883dc",
-        "sha256:ca9407f892667d8c6cb64dc04dcd2aacd5aece60ffea06a874dbd3c33210c622",
-        "sha256:cb1d63c6b2320ff01f25132f2d8f853c477a16253fee376518ef930873d94986",
-        "sha256:e0eac87463cb5de0f637fc4bcf839dd1d8b88825640f4a6132d82cb21ed93b82",
-        "sha256:fefa258ea56f462226161a03a3e83dd818c76b497d9e65a65978a128865f25c5",
-    ] },
-]
+build-constraint-dependencies = ["uv_build==0.13.10"]
 
 [tool.uv.build-backend]
 module-name = []
