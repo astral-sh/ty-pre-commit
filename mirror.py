@@ -42,7 +42,8 @@ GITHUB_API_RETRY = Retry(
 )
 
 
-def main():
+def main() -> None:
+    """Mirror new ty versions and report the tags to push and the commit to release."""
     current_ty_version = get_current_ty_version()
     dispatched_version = os.environ.get("TY_VERSION")
     if dispatched_version:
@@ -56,6 +57,30 @@ def main():
     if not target_versions:
         return
 
+    mirror_versions(target_versions, ty_releases)
+    if not (output := os.environ.get("GITHUB_OUTPUT")):
+        return
+
+    version = target_versions[-1]
+    if not dispatched_version:
+        print(
+            f"If the push fails, start a new run with version={version} "
+            "to retry just that version.\n"
+            'If the push succeeds but the release job fails, choose "Re-run failed jobs".'
+        )
+
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    tag_refs = [f"refs/tags/v{v}" for v in target_versions]
+    with open(output, "a", encoding="utf-8") as f:
+        print(f"tag_refs={' '.join(tag_refs)}", file=f)
+        print(f"tag=v{version}", file=f)
+        print(f"commit={commit}", file=f)
+
+
+def mirror_versions(
+    target_versions: list[Version], ty_releases: dict[Version, datetime] | None
+) -> None:
+    """Update the pins and README, then commit and tag each ty version locally."""
     github_action_tags = get_latest_github_action_tags()
     uv_releases = get_releases(package="uv")
 
@@ -71,12 +96,9 @@ def main():
             uv_version=uv_version,
             github_action_tags=github_action_tags,
         )
-        if subprocess.check_output(["git", "status", "-s"]).strip():
-            subprocess.run(["git", "add", *paths], check=True)
-            subprocess.run(["git", "commit", "-m", f"Mirror: {ty_version}"], check=True)
-            subprocess.run(["git", "tag", f"v{ty_version}"], check=True)
-        else:
-            print(f"No change v{ty_version}")
+        subprocess.run(["git", "add", *paths], check=True)
+        subprocess.run(["git", "commit", "-m", f"Mirror: {ty_version}"], check=True)
+        subprocess.run(["git", "tag", f"v{ty_version}"], check=True)
 
 
 def get_releases(package: str) -> dict[Version, datetime]:
@@ -94,6 +116,7 @@ def get_releases(package: str) -> dict[Version, datetime]:
 
 
 def get_latest_github_release_tag(repository: str) -> str | None:
+    """Return the latest GitHub release's tag, or None if the lookup fails."""
     headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
@@ -151,6 +174,7 @@ def get_latest_version(
 
 
 def get_current_ty_version() -> Version:
+    """Extract the single ty version pinned in the hook manifest."""
     content = (Path(__file__).parent / ".pre-commit-hooks.yaml").read_text()
     versions = set(re.findall(r"--ty-version=(\S+)", content))
     assert len(versions) == 1, ".pre-commit-hooks.yaml does not have one ty version"
