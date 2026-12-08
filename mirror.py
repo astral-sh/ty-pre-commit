@@ -13,7 +13,6 @@
 
 import os
 import re
-import subprocess
 import typing
 from datetime import datetime
 from pathlib import Path
@@ -43,62 +42,40 @@ GITHUB_API_RETRY = Retry(
 
 
 def main() -> None:
-    """Mirror new ty versions and report the tags to push and the commit to release."""
-    current_ty_version = get_current_ty_version()
-    dispatched_version = os.environ.get("TY_VERSION")
+    """Prepare one ty release for the shared pre-commit mirror workflow."""
+    current = get_current_ty_version()
+    dispatched_version = os.environ.get("MIRROR_VERSION")
+    released_at = None
     if dispatched_version:
-        ty_releases = None
-        target_versions = [Version(dispatched_version)]
+        version = Version(dispatched_version)
+        if version <= current:
+            return
     else:
-        ty_releases = get_releases(package="ty")
-        target_versions = list(ty_releases)
-
-    target_versions = sorted(v for v in target_versions if v > current_ty_version)
-    if not target_versions:
-        return
-
-    mirror_versions(target_versions, ty_releases)
-    if not (output := os.environ.get("GITHUB_OUTPUT")):
-        return
-
-    version = target_versions[-1]
-    if not dispatched_version:
-        print(
-            f"If the push fails, start a new run with version={version} "
-            "to retry just that version.\n"
-            'If the push succeeds but the release job fails, choose "Re-run failed jobs".'
-        )
-
-    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-    tag_refs = [f"refs/tags/v{v}" for v in target_versions]
-    with open(output, "a", encoding="utf-8") as f:
-        print(f"tag_refs={' '.join(tag_refs)}", file=f)
-        print(f"tag=v{version}", file=f)
-        print(f"commit={commit}", file=f)
-
-
-def mirror_versions(
-    target_versions: list[Version], ty_releases: dict[Version, datetime] | None
-) -> None:
-    """Update the pins and README, then commit and tag each ty version locally."""
-    github_action_tags = get_latest_github_action_tags()
-    uv_releases = get_releases(package="uv")
-
-    for ty_version in target_versions:
-        if ty_releases is None:
-            uv_version = max(uv_releases)
-        else:
-            uv_version = get_latest_version(
-                releases=uv_releases, released_at=ty_releases[ty_version]
+        releases = get_releases(package="ty")
+        pending = sorted(v for v in releases if v > current)
+        if not pending:
+            return
+        if len(pending) > 1:
+            raise RuntimeError(
+                f"Found {len(pending)} new versions. Dispatch one at a time, "
+                f"starting with version={pending[0]}."
             )
-        paths = process_version(
-            ty_version=ty_version,
-            uv_version=uv_version,
-            github_action_tags=github_action_tags,
-        )
-        subprocess.run(["git", "add", *paths], check=True)
-        subprocess.run(["git", "commit", "-m", f"Mirror: {ty_version}"], check=True)
-        subprocess.run(["git", "tag", f"v{ty_version}"], check=True)
+        version = pending[0]
+        released_at = releases[version]
+
+    uv_releases = get_releases(package="uv")
+    uv_version = (
+        max(uv_releases)
+        if released_at is None
+        else get_latest_version(uv_releases, released_at)
+    )
+    process_version(version, uv_version, get_latest_github_action_tags())
+    if get_current_ty_version() != version:
+        raise RuntimeError(f"Failed to pin ty {version}")
+
+    if output := os.environ.get("GITHUB_OUTPUT"):
+        with open(output, "a", encoding="utf-8") as f:
+            print(f"version={version}", file=f)
 
 
 def get_releases(package: str) -> dict[Version, datetime]:
@@ -185,7 +162,7 @@ def process_version(
     ty_version: Version,
     uv_version: Version,
     github_action_tags: typing.Mapping[str, str],
-) -> typing.Sequence[str]:
+) -> None:
     def replace_pyproject_toml(content: str) -> str:
         return re.sub(r'"uv==.*"', f'"uv=={uv_version}"', content)
 
@@ -217,8 +194,6 @@ def process_version(
             content = replacer(f.read())
         with open(path, mode="w") as f:
             f.write(content)
-
-    return tuple(paths.keys())
 
 
 if __name__ == "__main__":

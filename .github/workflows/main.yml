@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: ty version to mirror
+        description: ty version to mirror (leave blank to check PyPI)
         required: false
         type: string
 
@@ -11,65 +11,10 @@ permissions: {}
 
 jobs:
   mirror:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
     permissions:
       contents: write
-    outputs:
-      tag: ${{ steps.mirror.outputs.tag }}
-      commit: ${{ steps.mirror.outputs.commit }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: true # needed to push commits below
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-
-      - name: set git config
-        run: |
-          git config user.name "$GITHUB_ACTOR"
-          git config user.email "$GITHUB_ACTOR@users.noreply.github.com"
-
-      - name: Mirror ty
-        id: mirror
-        run: uv run --no-project mirror.py
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          TY_VERSION: ${{ inputs.version }}
-
-      - name: Push main and the mirror tags together
-        if: steps.mirror.outputs.tag != ''
-        env:
-          TAG_REFS: ${{ steps.mirror.outputs.tag_refs }}
-        run: |
-          read -r -a tags <<< "${TAG_REFS:?}"
-          git push --atomic origin HEAD:refs/heads/main "${tags[@]}"
-
-  release:
-    needs: mirror
-    if: needs.mirror.outputs.tag != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - name: Create the GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ needs.mirror.outputs.tag }}
-          COMMIT: ${{ needs.mirror.outputs.commit }}
-        run: |
-          # A manual retry of just this job reuses the mirror job's outputs.
-          # By then, main or the tag may have moved, so check both before publishing.
-          for ref in heads/main "tags/$TAG"; do
-            sha=$(gh api "repos/$GH_REPO/git/ref/$ref" --jq .object.sha)
-            if [[ "$sha" != "$COMMIT" ]]; then
-              echo "::error::$ref no longer points to the mirror commit $COMMIT."
-              exit 1
-            fi
-          done
-
-          gh release create "$TAG" --verify-tag --latest \
-            --title "$TAG" --notes "See: https://github.com/astral-sh/ty/releases/tag/${TAG#v}"
+      pull-requests: write
+    uses: astral-sh/github-actions/.github/workflows/pre-commit-mirror.yml@a8a71c24d5abce9d1f6e5d7f7e9f401a0c8c802f
+    with:
+      package: ty
+      version: ${{ inputs.version }}
