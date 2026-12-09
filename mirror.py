@@ -102,7 +102,8 @@ def mirror_versions(
 
 
 def get_releases(package: str) -> dict[Version, datetime]:
-    response = urllib3.request("GET", f"https://pypi.org/pypi/{package}/json")
+    http = urllib3.PoolManager(ca_certs=certifi.where())
+    response = http.request("GET", f"https://pypi.org/pypi/{package}/json")
     if response.status != 200:
         raise RuntimeError(f"Failed to fetch {package} versions from PyPI")
 
@@ -125,7 +126,8 @@ def get_latest_github_release_tag(repository: str) -> str | None:
         headers["Authorization"] = f"Bearer {token}"
 
     try:
-        response = urllib3.request(
+        http = urllib3.PoolManager(ca_certs=certifi.where())
+        response = http.request(
             "GET",
             f"https://api.github.com/repos/{repository}/releases/latest",
             headers=headers,
