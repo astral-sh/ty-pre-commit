@@ -3,7 +3,7 @@ name = "ty-pre-commit"
 version = "0.0.0"
 license-files = ["LICENSE-*"]
 dependencies = [
-    "uv==0.13.13",
+    "uv==0.13.14",
 ]
 
 [build-system]
